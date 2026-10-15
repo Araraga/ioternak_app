@@ -470,7 +470,7 @@ class _ScheduleViewState extends State<ScheduleView> {
             backgroundColor: AppColors.warmCream,
             appBar: AppBar(
               title: Text(
-                'IoPakan Feeder',
+                'IoPakan',
                 style: GoogleFonts.poppins(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
@@ -601,30 +601,19 @@ class _ScheduleViewState extends State<ScheduleView> {
                             ),
                           ],
                         ),
-                        GestureDetector(
-                          onTap: _addSchedule,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDCFCE7),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.add,
-                                    size: 14, color: Color(0xFF16A34A)),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Tambah",
-                                  style: GoogleFonts.poppins(
-                                    color: const Color(0xFF16A34A),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCFCE7),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            "${_currentSchedules.length} Jadwal",
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFF16A34A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
@@ -779,6 +768,42 @@ class _ScheduleViewState extends State<ScheduleView> {
               );
             },
           ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: _addSchedule,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            height: 52,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFFDCFCE7),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: const Color(0xFF16A34A).withOpacity(0.4),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.add_circle_outline_rounded,
+                  color: Color(0xFF16A34A),
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  "Tambah Jadwal Pakan",
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF16A34A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -33,8 +33,10 @@ void main() {
     );
     await tester.pump();
 
-    // Verify custom device usernames appear
-    expect(find.text('IoPakan Kandang 1'), findsOneWidget);
-    expect(find.text('Sensor Utama'), findsOneWidget);
+    // Verify largest title ioPakan/ioPeka and custom device usernames appear
+    expect(find.text('ioPakan'), findsOneWidget);
+    expect(find.text('ioPeka'), findsOneWidget);
+    expect(find.textContaining('IoPakan Kandang 1'), findsOneWidget);
+    expect(find.textContaining('Sensor Utama'), findsOneWidget);
   });
 }

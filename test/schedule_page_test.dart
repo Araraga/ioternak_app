@@ -31,12 +31,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Verify device username is displayed
+    // Verify title is IoPakan and device username is displayed
+    expect(find.text('IoPakan'), findsOneWidget);
     expect(find.text('IoPakan Kandang Utama'), findsOneWidget);
 
-    // Tap '+ Tambah' button to open dialog
-    final tambahBtn = find.text('Tambah');
+    // Tap '+ Tambah Jadwal Pakan' button at bottom to open dialog
+    final tambahBtn = find.text('Tambah Jadwal Pakan');
     expect(tambahBtn, findsOneWidget);
+    await tester.ensureVisible(tambahBtn);
     await tester.tap(tambahBtn);
     await tester.pumpAndSettle();
 

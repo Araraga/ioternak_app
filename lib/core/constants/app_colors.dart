@@ -23,9 +23,9 @@ class AppColors {
   static const Color primaryLight = Color(0xFFA8E6CF);
 
   // === BACKGROUND & SURFACE ===
-  static const Color background = Color(0xFFF0FAF4);
-  static const Color backgroundGradientStart = Color(0xFFE8F8F0);
-  static const Color backgroundGradientEnd = Color(0xFFE0F0FF);
+  static const Color background = Color(0xFFFBF9F4);
+  static const Color backgroundGradientStart = Color(0xFFFBF9F4);
+  static const Color backgroundGradientEnd = Color(0xFFFBF9F4);
   static const Color card = Color(0xFFFFFFFF);
 
   // === LIQUID GLASS ===
@@ -54,7 +54,7 @@ class AppColors {
 
   // === GRADIENT PRESETS ===
   static const LinearGradient homeBackground = LinearGradient(
-    colors: [Color(0xFFECF9F1), Color(0xFFE1F5FF)],
+    colors: [Color(0xFFFBF9F4), Color(0xFFFBF9F4)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

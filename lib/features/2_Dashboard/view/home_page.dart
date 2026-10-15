@@ -577,19 +577,27 @@ class _HomeViewState extends State<HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.read<StorageService>().getSensorName(),
-                        style: GoogleFonts.inter(
+                        'ioPeka',
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: 18,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Monitoring Suhu & Amonia',
-                        style: GoogleFonts.inter(
+                        () {
+                          final sName = context.read<StorageService>().getSensorName();
+                          final sId = context.read<StorageService>().getSensorId() ?? '';
+                          if (sName.isNotEmpty && sName != 'IoPeka') {
+                            return sId.isNotEmpty ? '$sName · $sId' : sName;
+                          }
+                          return sId.isNotEmpty ? 'ID: $sId' : 'Monitoring Suhu & Amonia';
+                        }(),
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -679,19 +687,27 @@ class _HomeViewState extends State<HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.read<StorageService>().getPakanName(),
-                        style: GoogleFonts.inter(
+                        'ioPakan',
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
-                          fontSize: 17,
+                          fontSize: 18,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Dispenser Pakan Otomatis',
-                        style: GoogleFonts.inter(
+                        () {
+                          final pName = context.read<StorageService>().getPakanName();
+                          final pId = context.read<StorageService>().getPakanId() ?? '';
+                          if (pName.isNotEmpty && pName != 'IoPakan') {
+                            return pId.isNotEmpty ? '$pName · $pId' : pName;
+                          }
+                          return pId.isNotEmpty ? 'ID: $pId' : 'Dispenser Pakan Otomatis';
+                        }(),
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -725,18 +741,18 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
 
-                // IoPakan image di kanan
+                // IoPakan 3D image di kanan (sama dengan halaman detail)
                 SizedBox(
-                  width: 110,
-                  height: 90,
+                  width: 105,
+                  height: 95,
                   child: Image.asset(
-                    'assets/icon/iopakan.png',
+                    'assets/icons/iopakan.png',
                     fit: BoxFit.contain,
                     alignment: Alignment.centerRight,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.restaurant_rounded,
-                      size: 60,
-                      color: AppColors.statusWarning,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/props/iopakanrill.png',
+                      fit: BoxFit.contain,
+                      alignment: Alignment.centerRight,
                     ),
                   ),
                 ),
@@ -788,12 +804,12 @@ class _HomeViewState extends State<HomeView> {
     final bottomPad = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: false,
+      backgroundColor: AppColors.warmCream,
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(gradient: AppColors.homeBackground),
+        color: AppColors.warmCream,
         child: BlocBuilder<DashboardCubit, DashboardState>(
           builder: (context, state) {
             if (state is DashboardLoading || state is DashboardInitial) {
