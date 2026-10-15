@@ -33,65 +33,80 @@ class ScheduleView extends StatefulWidget {
 
 class _ScheduleViewState extends State<ScheduleView> {
   List<String> _currentSchedules = [];
+  late String _deviceName;
+  late TextEditingController _nameController;
 
-  // Portion options definition without technical jargon
-  final List<Map<String, dynamic>> _portions = [
-    {
-      'id': 'sedikit',
-      'label': 'Sedikit',
-      'dots': 1,
-      'color': const Color(0xFF4FC3F7),
-    },
-    {
-      'id': 'sedang',
-      'label': 'Sedang',
-      'dots': 2,
-      'color': AppColors.primary,
-    },
-    {
-      'id': 'banyak',
-      'label': 'Banyak',
-      'dots': 3,
-      'color': const Color(0xFFFFB300),
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    final storage = context.read<StorageService>();
+    _deviceName = storage.getPakanName();
+    _nameController = TextEditingController(text: _deviceName);
+  }
 
-  Widget _buildCrumbleIcon(int dots, Color color, bool isSelected) {
-    final c = isSelected ? color : AppColors.textSecondary;
-    if (dots == 1) {
-      return Icon(Icons.circle, size: 12, color: c);
-    } else if (dots == 2) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, size: 12, color: c),
-          const SizedBox(width: 2),
-          Icon(Icons.circle, size: 12, color: c),
-        ],
-      );
-    } else {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, size: 12, color: c),
-          const SizedBox(height: 2),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.circle, size: 12, color: c),
-              const SizedBox(width: 2),
-              Icon(Icons.circle, size: 12, color: c),
-            ],
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _openEditUsernameDialog() {
+    final ctrl = TextEditingController(text: _deviceName);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Ubah Nama ioPakan',
+          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(
+            hintText: 'Nama perangkat...',
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () async {
+              final val = ctrl.text.trim();
+              if (val.isNotEmpty) {
+                setState(() => _deviceName = val);
+                final storage = context.read<StorageService>();
+                final api = context.read<ApiService>();
+                await storage.setPakanName(val);
+                final devId = storage.getPakanId();
+                if (devId != null) {
+                  await api.updateDeviceName(devId, val);
+                }
+              }
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Text('Simpan'),
           ),
         ],
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _addSchedule() async {
     final scheduleCubit = context.read<ScheduleCubit>();
     DateTime tempPickedTime = DateTime.now();
-    String selectedDialogPortion = 'sedang';
+    double selectedRotations = 2.0;
 
     await showDialog(
       context: context,
@@ -106,65 +121,42 @@ class _ScheduleViewState extends State<ScheduleView> {
               ),
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: const EdgeInsets.all(22.0),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.add_alarm_rounded,
-                              color: AppColors.primary,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            "Tambah Jadwal Pakan",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Time Picker Section Title
                       Text(
-                        "Pilih Waktu",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                        'Tambah Jadwal Pakan',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Pilih Waktu',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black,
                         ),
                       ),
                       const SizedBox(height: 8),
-
-                      // Cupertino Time Picker
                       Container(
-                        height: 150,
+                        height: 140,
                         decoration: BoxDecoration(
-                          color: AppColors.backgroundGradientStart.withOpacity(0.5),
+                          color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.primary.withOpacity(0.15),
-                          ),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: CupertinoTheme(
                           data: const CupertinoThemeData(
                             brightness: Brightness.light,
                             textTheme: CupertinoTextThemeData(
                               dateTimePickerTextStyle: TextStyle(
-                                color: AppColors.textPrimary,
+                                color: Colors.black,
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -180,102 +172,103 @@ class _ScheduleViewState extends State<ScheduleView> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
-                      // Portion Selector Section Title inside Dialog
-                      Text(
-                        "Kuantitas Porsi Pakan",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Portion Selector Chips inside Dialog
                       Row(
-                        children: _portions.map((portion) {
-                          final bool isSelected =
-                              selectedDialogPortion == portion['id'];
-                          final Color cardColor = portion['color'] as Color;
-
-                          return Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setDialogState(() {
-                                  selectedDialogPortion = portion['id'] as String;
-                                });
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 8),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? cardColor.withOpacity(0.12)
-                                      : Colors.grey.withOpacity(0.08),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? cardColor
-                                        : Colors.grey.withOpacity(0.2),
-                                    width: isSelected ? 2 : 1,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      height: 28,
-                                      alignment: Alignment.center,
-                                      child: _buildCrumbleIcon(portion['dots'] as int, cardColor, isSelected),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      portion['label'] as String,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.w600,
-                                        color: isSelected
-                                            ? cardColor
-                                            : AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Jumlah Putaran',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '${selectedRotations.round()} Putaran (~${selectedRotations.round() * 25}g)',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF16A34A),
                               ),
                             ),
-                          );
-                        }).toList(),
+                          ),
+                        ],
                       ),
-
-                      const SizedBox(height: 24),
-
-                      // Dialog Buttons
+                      const SizedBox(height: 6),
+                      SliderTheme(
+                        data: SliderTheme.of(dialogContext).copyWith(
+                          activeTrackColor: const Color(0xFF16A34A),
+                          inactiveTrackColor: const Color(0xFFE2E8F0),
+                          thumbColor: const Color(0xFF16A34A),
+                          overlayColor:
+                              const Color(0xFF16A34A).withOpacity(0.15),
+                          trackHeight: 6,
+                          thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 10),
+                        ),
+                        child: Slider(
+                          value: selectedRotations,
+                          min: 1.0,
+                          max: 5.0,
+                          divisions: 4,
+                          onChanged: (val) {
+                            setDialogState(() {
+                              selectedRotations = val;
+                            });
+                          },
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: const Offset(0, -6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '1',
+                              style: GoogleFonts.poppins(
+                                fontSize: 15.6,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                            Text(
+                              '5',
+                              style: GoogleFonts.poppins(
+                                fontSize: 15.6,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
                       Row(
                         children: [
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(dialogContext),
                               style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: AppColors.textLight.withOpacity(0.4),
-                                ),
+                                side:
+                                    const BorderSide(color: Color(0xFFCBD5E1)),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                    const EdgeInsets.symmetric(vertical: 12),
                               ),
                               child: Text(
                                 "Batal",
-                                style: GoogleFonts.inter(
-                                  color: AppColors.textSecondary,
+                                style: GoogleFonts.poppins(
+                                  color: const Color(0xFF64748B),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -286,9 +279,11 @@ class _ScheduleViewState extends State<ScheduleView> {
                             child: ElevatedButton(
                               onPressed: () {
                                 final String formattedTime =
-                                    '${tempPickedTime.hour.toString().padLeft(2, '0')}:${tempPickedTime.minute.toString().padLeft(2, '0')}|$selectedDialogPortion';
+                                    '${tempPickedTime.hour.toString().padLeft(2, '0')}:${tempPickedTime.minute.toString().padLeft(2, '0')}|${selectedRotations.round()}';
                                 setState(() {
-                                  _currentSchedules.removeWhere((s) => s.split('|')[0] == formattedTime.split('|')[0]);
+                                  _currentSchedules.removeWhere((s) =>
+                                      s.split('|')[0] ==
+                                      formattedTime.split('|')[0]);
                                   _currentSchedules.add(formattedTime);
                                   _currentSchedules.sort();
                                 });
@@ -296,18 +291,18 @@ class _ScheduleViewState extends State<ScheduleView> {
                                 Navigator.pop(dialogContext);
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: const Color(0xFF16A34A),
+                                foregroundColor: Colors.white,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                    const EdgeInsets.symmetric(vertical: 12),
                               ),
                               child: Text(
                                 "Simpan",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
+                                style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -326,41 +321,28 @@ class _ScheduleViewState extends State<ScheduleView> {
     );
   }
 
-  void _deleteDevice(BuildContext context) async {
+  void _deleteDevice(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          "Hapus Alat Pakan?",
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          "Alat IoPakan ini akan dihapus dari akun Anda.",
-          style: GoogleFonts.inter(),
+        title: const Text("Hapus Perangkat?"),
+        content: const Text(
+          "Perangkat ioPakan akan diputus dan dihapus dari akun Anda.",
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              "Batal",
-              style: GoogleFonts.inter(color: AppColors.textSecondary),
-            ),
+            child: const Text("Batal"),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.statusDanger,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
+          TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
               showDialog(
                 context: context,
                 barrierDismissible: false,
-                builder: (c) =>
-                    const Center(child: CircularProgressIndicator()),
+                builder: (c) => const Center(
+                  child: CircularProgressIndicator(),
+                ),
               );
 
               try {
@@ -376,7 +358,7 @@ class _ScheduleViewState extends State<ScheduleView> {
 
                 if (context.mounted) {
                   Navigator.pop(context);
-                  Navigator.of(context).pop();
+                  Navigator.pop(context);
                 }
               } catch (e) {
                 if (context.mounted) {
@@ -390,9 +372,13 @@ class _ScheduleViewState extends State<ScheduleView> {
                 }
               }
             },
-            child: Text("Hapus Alat",
-                style: GoogleFonts.inter(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              "Hapus",
+              style: GoogleFonts.inter(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -400,38 +386,37 @@ class _ScheduleViewState extends State<ScheduleView> {
   }
 
   String _getPortionLabel(String portionId) {
+    final numVal = int.tryParse(portionId);
+    if (numVal != null) {
+      return '$numVal Putaran (~${numVal * 25}g)';
+    }
     switch (portionId.toLowerCase()) {
       case 'sedikit':
-        return 'Sedikit';
+        return '1 Putaran (~25g)';
       case 'banyak':
-        return 'Banyak';
+        return '4 Putaran (~100g)';
       case 'sedang':
       default:
-        return 'Sedang';
+        return '2 Putaran (~50g)';
     }
   }
 
-  /// Ekstrak {time, portion} dari string "HH:mm|portion".
-  /// Jika formatnya tidak valid, kembalikan null.
   ({String time, String portion})? _parseScheduleEntry(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
 
-    // Format normal: "HH:mm|portion"
     if (trimmed.contains('|')) {
       final parts = trimmed.split('|');
       final time = parts[0].trim();
       if (RegExp(r'^\d{1,2}:\d{2}$').hasMatch(time)) {
-        return (time: time, portion: parts.length > 1 ? parts[1].trim() : 'sedang');
+        return (time: time, portion: parts.length > 1 ? parts[1].trim() : '2');
       }
     }
 
-    // Format lama: "HH:mm" saja (tanpa portion)
     if (RegExp(r'^\d{1,2}:\d{2}$').hasMatch(trimmed)) {
-      return (time: trimmed, portion: 'sedang');
+      return (time: trimmed, portion: '2');
     }
 
-    // Format tidak dikenal (mis. Map.toString() yang bocor) → abaikan
     return null;
   }
 
@@ -456,26 +441,17 @@ class _ScheduleViewState extends State<ScheduleView> {
                     Expanded(
                       child: Text(
                         'Jadwal tersimpan!',
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
                 ),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.forestGreen,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 duration: const Duration(seconds: 2),
-              ),
-            );
-        } else if (state is ScheduleError) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text('Gagal menyimpan: ${state.message}'),
-                backgroundColor: AppColors.statusDanger,
-                behavior: SnackBarBehavior.floating,
               ),
             );
         }
@@ -490,119 +466,175 @@ class _ScheduleViewState extends State<ScheduleView> {
             _currentSchedules.sort();
           }
 
-          return Container(
-            decoration: const BoxDecoration(
-              gradient: AppColors.homeBackground,
-            ),
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: AppBar(
-                title: Text(
-                  'IoPakan',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
+          return Scaffold(
+            backgroundColor: AppColors.warmCream,
+            appBar: AppBar(
+              title: Text(
+                'IoPakan Feeder',
+                style: GoogleFonts.poppins(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
                 ),
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                centerTitle: true,
-                iconTheme: const IconThemeData(color: AppColors.textPrimary),
-                actions: [
-                  IconButton(
-                    icon: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.statusDanger.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.statusDanger,
-                        size: 20,
+              ),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+              iconTheme: const IconThemeData(color: AppColors.textPrimary),
+              actions: [
+                IconButton(
+                  icon: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.statusDanger.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.statusDanger,
+                      size: 20,
+                    ),
+                  ),
+                  tooltip: "Hapus Alat",
+                  onPressed: () => _deleteDevice(context),
+                ),
+                const SizedBox(width: 12),
+              ],
+            ),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── DEVICE USERNAME EDITABLE ──
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _deviceName,
+                              style: GoogleFonts.poppins(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined,
+                                size: 18, color: Color(0xFF64748B)),
+                            onPressed: _openEditUsernameDialog,
+                            tooltip: 'Ubah Nama',
+                          ),
+                        ],
                       ),
                     ),
-                    tooltip: "Hapus Alat",
-                    onPressed: () => _deleteDevice(context),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-              ),
-              body: SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Large Device Image centered below title without card
-                      Center(
-                        child: Container(
-                          height: 170,
-                          margin: const EdgeInsets.symmetric(vertical: 16),
-                          child: Image.asset(
-                            'assets/icon/iopakan.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (ctx, err, stack) => const Icon(
-                              Icons.pets_rounded,
-                              size: 64,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: 10),
 
-                      const SizedBox(height: 16),
-
-                      // Section Title: Schedule List
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // ── 3D FEEDER HERO WITH ELLIPTICAL SHADOW ──
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 4,
-                                height: 18,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                          SizedBox(
+                            height: 220,
+                            child: Image.asset(
+                              'assets/icons/iopakan.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/props/iopakanrill.png',
+                                fit: BoxFit.contain,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Waktu Pemberian Pakan",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text(
-                              "${_currentSchedules.length} Jadwal",
-                              style: GoogleFonts.inter(
-                                color: AppColors.primaryDark,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                          ),
+                          Transform.translate(
+                            offset: const Offset(0, -6),
+                            child: Container(
+                              width: 150,
+                              height: 13.5,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.all(
+                                    Radius.elliptical(150, 13.5)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.48),
+                                    blurRadius: 15,
+                                    spreadRadius: 3.5,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                    ),
 
-                      // Schedule Items or Empty State
-                      _buildScheduleSection(context, state),
-                    ],
-                  ),
+                    const SizedBox(height: 20),
+
+                    // ── SECTION HEADER: SCHEDULE LIST ──
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 4,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: AppColors.forestGreen,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              "Waktu Pemberian Pakan",
+                              style: GoogleFonts.poppins(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                        GestureDetector(
+                          onTap: _addSchedule,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.add,
+                                    size: 14, color: Color(0xFF16A34A)),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "Tambah",
+                                  style: GoogleFonts.poppins(
+                                    color: const Color(0xFF16A34A),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Schedule Items or Empty State
+                    _buildScheduleSection(context, state),
+                  ],
                 ),
               ),
             ),
@@ -612,13 +644,12 @@ class _ScheduleViewState extends State<ScheduleView> {
     );
   }
 
-  // Schedule Section 
   Widget _buildScheduleSection(BuildContext context, ScheduleState state) {
     if (state is ScheduleLoading) {
       return Container(
         padding: const EdgeInsets.all(32),
         alignment: Alignment.center,
-        child: const CircularProgressIndicator(color: AppColors.primary),
+        child: const CircularProgressIndicator(color: AppColors.forestGreen),
       );
     }
 
@@ -638,7 +669,7 @@ class _ScheduleViewState extends State<ScheduleView> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.withOpacity(0.2)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Column(
               children: [
@@ -650,7 +681,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                 const SizedBox(height: 12),
                 Text(
                   "Belum Ada Jadwal Pakan",
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                     color: AppColors.textPrimary,
@@ -660,7 +691,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                 Text(
                   "Tambahkan waktu pemberian pakan otomatis.",
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -674,29 +705,19 @@ class _ScheduleViewState extends State<ScheduleView> {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _currentSchedules.length,
             itemBuilder: (context, index) {
-              final rawEntry   = _currentSchedules[index];
-              final parsed     = _parseScheduleEntry(rawEntry);
+              final rawEntry = _currentSchedules[index];
+              final parsed = _parseScheduleEntry(rawEntry);
 
-              // Lewati entri yang formatnya tidak valid
               if (parsed == null) return const SizedBox.shrink();
 
-              final String time    = parsed.time;
+              final String time = parsed.time;
               final String portion = parsed.portion;
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: AppColors.primary.withOpacity(0.15),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
@@ -706,18 +727,18 @@ class _ScheduleViewState extends State<ScheduleView> {
                   leading: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: const Color(0xFFDCFCE7),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.access_time_filled_rounded,
-                      color: AppColors.primary,
+                      color: Color(0xFF16A34A),
                       size: 24,
                     ),
                   ),
                   title: Text(
                     time,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       color: AppColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -726,7 +747,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                   ),
                   subtitle: Text(
                     "Porsi: ${_getPortionLabel(portion)}",
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.poppins(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -736,12 +757,12 @@ class _ScheduleViewState extends State<ScheduleView> {
                     icon: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.statusDanger.withOpacity(0.08),
+                        color: AppColors.alertRed.withOpacity(0.08),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.delete_outline_rounded,
-                        color: AppColors.statusDanger,
+                        color: AppColors.alertRed,
                         size: 20,
                       ),
                     ),
@@ -749,54 +770,16 @@ class _ScheduleViewState extends State<ScheduleView> {
                       setState(() {
                         _currentSchedules.removeAt(index);
                       });
-                      context.read<ScheduleCubit>().updateSchedule(_currentSchedules);
+                      context
+                          .read<ScheduleCubit>()
+                          .updateSchedule(_currentSchedules);
                     },
                   ),
                 ),
               );
             },
           ),
-
-        const SizedBox(height: 14),
-
-        // Add Schedule Button
-        InkWell(
-          onTap: _addSchedule,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            height: 56,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.primary.withOpacity(0.4),
-                width: 1.5,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.add_circle_outline_rounded,
-                  color: AppColors.primaryDark,
-                  size: 22,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  "Tambah Jam Pakan Baru",
-                  style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.primaryDark,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
 }
-
