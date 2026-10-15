@@ -290,6 +290,47 @@ class StorageService {
   }
 
   // =====================
+  // KANDANG MANAGEMENT & FLOCK
+  // =====================
+
+  String get birdType => _prefs?.getString('bird_type') ?? 'Ayam Broiler';
+  Future<void> setBirdType(String type) async {
+    _checkInit();
+    await _prefs!.setString('bird_type', type);
+  }
+
+  int get birdCount => _prefs?.getInt('bird_count') ?? 50;
+  Future<void> setBirdCount(int count) async {
+    _checkInit();
+    await _prefs!.setInt('bird_count', count);
+  }
+
+  int get birdAgeDays => _prefs?.getInt('bird_age_days') ?? 31;
+  Future<void> setBirdAgeDays(int days) async {
+    _checkInit();
+    await _prefs!.setInt('bird_age_days', days);
+  }
+
+  int get eggCount => _prefs?.getInt('egg_count') ?? 0;
+  Future<void> setEggCount(int count) async {
+    _checkInit();
+    await _prefs!.setInt('egg_count', count);
+  }
+
+  double get feedStockKg => _prefs?.getDouble('feed_stock_kg') ?? 50.0;
+  Future<void> setFeedStockKg(double kg) async {
+    _checkInit();
+    await _prefs!.setDouble('feed_stock_kg', kg);
+  }
+
+  bool get hasSeenKandangGuide =>
+      _prefs?.getBool('has_seen_kandang_guide') ?? true;
+  Future<void> setHasSeenKandangGuide(bool value) async {
+    _checkInit();
+    await _prefs!.setBool('has_seen_kandang_guide', value);
+  }
+
+  // =====================
   // CLEAR ALL
   // =====================
 
