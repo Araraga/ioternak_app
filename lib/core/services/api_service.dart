@@ -278,6 +278,20 @@ class ApiService {
     return response.statusCode == 200;
   }
 
+  Future<bool> updateDeviceName(String deviceId, String name) async {
+    try {
+      final url = Uri.parse(ApiEndpoints.updateDeviceName(deviceId));
+      final response = await http.put(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'device_name': name}),
+      );
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // =========================================================
   // SCHEDULE
   // =========================================================

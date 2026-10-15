@@ -13,6 +13,8 @@ class ApiEndpoints {
       '$baseUrl/api/check-device?id=$deviceId';
   static String get claimDevice => '$baseUrl/api/claim-device';
   static String get releaseDevice => '$baseUrl/api/release-device';
+  static String updateDeviceName(String deviceId) =>
+      '$baseUrl/api/devices/$deviceId/name';
   static String getDeviceStatus(List<String> deviceIds) =>
       '$baseUrl/api/device-status?ids=${deviceIds.join(',')}';
 

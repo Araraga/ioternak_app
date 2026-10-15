@@ -6,6 +6,8 @@ class StorageService {
 
   static const String _kSensorIdKey = 'sensor_id';
   static const String _kPakanIdKey = 'pakan_id';
+  static const String _kPakanNameKey = 'pakan_name';
+  static const String _kSensorNameKey = 'sensor_name';
   static const String _kUserName = 'user_name';
   static const String _kUserPhone = 'user_phone';
   static const String _kUserIdDB = 'user_id_db';
@@ -69,6 +71,30 @@ class StorageService {
     _checkInit();
     await _prefs!.remove(_kSensorIdKey);
     await _prefs!.remove(_kPakanIdKey);
+  }
+
+  Future<void> setPakanName(String name) async {
+    _checkInit();
+    await _prefs!.setString(_kPakanNameKey, name);
+  }
+
+  String getPakanName() {
+    _checkInit();
+    final name = _prefs!.getString(_kPakanNameKey);
+    if (name != null && name.trim().isNotEmpty) return name.trim();
+    return 'IoPakan';
+  }
+
+  Future<void> setSensorName(String name) async {
+    _checkInit();
+    await _prefs!.setString(_kSensorNameKey, name);
+  }
+
+  String getSensorName() {
+    _checkInit();
+    final name = _prefs!.getString(_kSensorNameKey);
+    if (name != null && name.trim().isNotEmpty) return name.trim();
+    return 'IoPeka';
   }
 
   // =====================
