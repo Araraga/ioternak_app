@@ -586,14 +586,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        () {
-                          final sName = context.read<StorageService>().getSensorName();
-                          final sId = context.read<StorageService>().getSensorId() ?? '';
-                          if (sName.isNotEmpty && sName != 'IoPeka') {
-                            return sId.isNotEmpty ? '$sName · $sId' : sName;
-                          }
-                          return sId.isNotEmpty ? 'ID: $sId' : 'Monitoring Suhu & Amonia';
-                        }(),
+                        context.read<StorageService>().getSensorName(),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -696,14 +689,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        () {
-                          final pName = context.read<StorageService>().getPakanName();
-                          final pId = context.read<StorageService>().getPakanId() ?? '';
-                          if (pName.isNotEmpty && pName != 'IoPakan') {
-                            return pId.isNotEmpty ? '$pName · $pId' : pName;
-                          }
-                          return pId.isNotEmpty ? 'ID: $pId' : 'Dispenser Pakan Otomatis';
-                        }(),
+                        context.read<StorageService>().getPakanName(),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -741,18 +727,23 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
 
-                // IoPakan 3D image di kanan (sama dengan halaman detail)
-                SizedBox(
-                  width: 105,
-                  height: 95,
-                  child: Image.asset(
-                    'assets/icons/iopakan.png',
-                    fit: BoxFit.contain,
-                    alignment: Alignment.centerRight,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'assets/props/iopakanrill.png',
+                const SizedBox(width: 8),
+
+                // IoPakan 3D image di kanan (persis proporsional seperti ioPeka)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12, top: 4, bottom: 4),
+                  child: SizedBox(
+                    width: 110,
+                    height: 88,
+                    child: Image.asset(
+                      'assets/icons/iopakan.png',
                       fit: BoxFit.contain,
                       alignment: Alignment.centerRight,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/props/iopakanrill.png',
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerRight,
+                      ),
                     ),
                   ),
                 ),

@@ -133,6 +133,10 @@ class HomeSummaryBarnCard extends StatelessWidget {
 
   Widget _buildContentCard(BuildContext context, BarnLoaded state) {
     final summary = state.dashboardSummary;
+    final storage = context.read<StorageService>();
+    final int storageBirds = storage.birdCount;
+    final double storageFeed = storage.feedStockKg;
+
     int totalBarns = state.barns.length;
     int totalCapacity = 0;
     int totalActiveBirds = 0;
@@ -150,6 +154,17 @@ class HomeSummaryBarnCard extends StatelessWidget {
       }
     }
 
+    // Sinkronkan 100% dengan data yang ada di manajemen kandang
+    if (storageBirds > 0) {
+      totalActiveBirds = storageBirds;
+    }
+    if (totalCapacity <= 0) {
+      totalCapacity = totalActiveBirds > 0 ? totalActiveBirds : 50;
+    }
+    if (totalCapacity < totalActiveBirds) {
+      totalCapacity = totalActiveBirds;
+    }
+
     final double occupancyProgress = totalCapacity > 0
         ? (totalActiveBirds / totalCapacity).clamp(0.0, 1.0)
         : 0.0;
@@ -157,9 +172,9 @@ class HomeSummaryBarnCard extends StatelessWidget {
     final double survivalProgress = ((100.0 - mortalityRate) / 100.0).clamp(0.0, 1.0);
     final double survivalPercent = survivalProgress * 100.0;
 
-    // Hitung Stok Pakan Gudang + Alat
-    double totalFeedStock = 0.0;
-    if (summary != null) {
+    // Hitung Stok Pakan: prioritaskan sinkron dengan manajemen kandang
+    double totalFeedStock = storageFeed > 0 ? storageFeed : 0.0;
+    if (totalFeedStock == 0.0 && summary != null) {
       totalFeedStock = double.tryParse(
             summary['total_feed_stock']?.toString() ??
                 summary['feed_stock']?.toString() ??
@@ -169,7 +184,6 @@ class HomeSummaryBarnCard extends StatelessWidget {
     }
     if (totalFeedStock == 0.0) {
       try {
-        final storage = context.read<StorageService>();
         for (var b in state.barns) {
           final bId = b['id']?.toString() ?? '';
           if (bId.isNotEmpty) {
@@ -207,19 +221,13 @@ class HomeSummaryBarnCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 22,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.cardBorder, width: 1.0),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildCardHeader(totalBarns),
+            _buildCardHeader(),
             const SizedBox(height: 16),
             _buildRingsAndStats(
               context: context,
@@ -240,52 +248,22 @@ class HomeSummaryBarnCard extends StatelessWidget {
       ),
     );
   }
-  Widget _buildCardHeader(int totalBarns) {
+  Widget _buildCardHeader() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           'Ringkasan Kandang',
-          style: GoogleFonts.inter(
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
         ),
-        const Spacer(),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.09),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF10B981),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                totalBarns <= 1 ? '1 Kandang' : '$totalBarns Kandang',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.primary,
-                size: 14,
-              ),
-            ],
-          ),
+        const Icon(
+          Icons.arrow_outward_rounded,
+          color: Color(0xFF94A3B8),
+          size: 16,
         ),
       ],
     );
