@@ -147,6 +147,11 @@ class StorageService {
     return _prefs!.getString(_kUserCity);
   }
 
+  Future<void> setUserCity(String city) async {
+    _checkInit();
+    await _prefs!.setString(_kUserCity, city);
+  }
+
   String? getUserProvince() {
     _checkInit();
     return _prefs!.getString(_kUserProvince);
