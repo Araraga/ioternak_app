@@ -98,11 +98,18 @@ class _HomeViewState extends State<HomeView> {
         bool dataChanged = false;
         for (var device in devices) {
           final type = device['type']?.toString().toLowerCase();
+          final deviceName = device['device_name']?.toString();
           if (type == 'sensor' || type == 'iopeka') {
             await storage.saveSensorId(device['device_id']);
+            if (deviceName != null && deviceName.trim().isNotEmpty) {
+              await storage.setSensorName(deviceName.trim());
+            }
             dataChanged = true;
           } else if (type == 'feeder' || type == 'iopakan') {
             await storage.savePakanId(device['device_id']);
+            if (deviceName != null && deviceName.trim().isNotEmpty) {
+              await storage.setPakanName(deviceName.trim());
+            }
             dataChanged = true;
           }
         }
@@ -570,7 +577,7 @@ class _HomeViewState extends State<HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'IoPeka',
+                        context.read<StorageService>().getSensorName(),
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -672,7 +679,7 @@ class _HomeViewState extends State<HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'IoPakan',
+                        context.read<StorageService>().getPakanName(),
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.bold,
                           fontSize: 17,
