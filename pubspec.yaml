@@ -132,3 +132,8 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/icon/icon_app.png"
   min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/icon/icon_app.png"
+    background_color: "#FBF9F4"
+    theme_color: "#1C4E3D"
