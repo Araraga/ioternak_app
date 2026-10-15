@@ -586,7 +586,13 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        context.read<StorageService>().getSensorName(),
+                        () {
+                          final name = context.read<StorageService>().getSensorName();
+                          if (name.isNotEmpty && !name.toUpperCase().contains('IOPEKA_')) {
+                            return name;
+                          }
+                          return 'Sensor Kandang Utama';
+                        }(),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -689,7 +695,13 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        context.read<StorageService>().getPakanName(),
+                        () {
+                          final name = context.read<StorageService>().getPakanName();
+                          if (name.isNotEmpty && !name.toUpperCase().contains('IOPAKAN_')) {
+                            return name;
+                          }
+                          return 'Pakan Otomatis 01';
+                        }(),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: AppColors.textSecondary,
