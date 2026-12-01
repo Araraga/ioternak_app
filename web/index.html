@@ -20,6 +20,10 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="IoTernak - Smart Poultry Farming System">
 
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,8 +39,27 @@
 
   <title>IoTernak</title>
   <link rel="manifest" href="manifest.json">
+
+  <script>
+    // Force immediate purge of stale ServiceWorker & CacheStorage on all devices
+    const BUILD_TIMESTAMP = "20261031_2000";
+    const previousBuild = localStorage.getItem('ioternak_web_version');
+    if (previousBuild !== BUILD_TIMESTAMP) {
+      localStorage.setItem('ioternak_web_version', BUILD_TIMESTAMP);
+      if ('caches' in window) {
+        caches.keys().then((names) => {
+          for (let name of names) caches.delete(name);
+        });
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+          for (let registration of registrations) registration.unregister();
+        });
+      }
+    }
+  </script>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <script src="flutter_bootstrap.js?v=20261031_2000" async></script>
 </body>
 </html>

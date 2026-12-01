@@ -29,10 +29,10 @@ class _LoginPageState extends State<LoginPage> {
       final storage = context.read<StorageService>();
       final result = await api.loginUser(_phoneController.text.trim());
 
-      final userData = result['user'];
-      final String name = userData['full_name'];
-      final String phone = userData['phone_number'];
-      final String userIdDB = userData['user_id'].toString();
+      final userData = result['user'] as Map<String, dynamic>? ?? {};
+      final String name = (userData['full_name'] ?? 'Peternak').toString();
+      final String phone = (userData['phone_number'] ?? _phoneController.text.trim()).toString();
+      final String userIdDB = (userData['user_id'] ?? '').toString();
 
       await storage.saveUserProfile(name, phone);
       await storage.saveUserIdFromDB(userIdDB);

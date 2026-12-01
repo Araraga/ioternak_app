@@ -89,16 +89,15 @@ class ChatCubit extends Cubit<ChatState> {
     emit(ChatLoading(List.from(_messages)));
 
     try {
-      // Build enriched context for AI
-      final ctxString = _ctx.toContextString();
-      final enrichedMessage = ctxString.isNotEmpty
-          ? '$ctxString\n\nPertanyaan peternak: $message'
-          : message;
+      final prevHistory = _messages.length > 1
+          ? _messages.sublist(0, _messages.length - 1)
+          : [];
 
       final response = await apiService.post('/api/chat', {
-        'message': enrichedMessage,
+        'message': message,
         'device_id': deviceId.isNotEmpty ? deviceId : null,
         'user_id': userId,
+        'history': prevHistory,
       });
 
       final aiReply = response['reply'] ?? 'Maaf, tidak ada respons dari AI.';

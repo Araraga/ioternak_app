@@ -1,5 +1,18 @@
+import 'package:flutter/foundation.dart';
+
 class ApiEndpoints {
-  static const String baseUrl = 'http://38.103.170.74:3000';
+  // Gunakan domain resmi HTTPS https://app.ioternak.id untuk menghindari mixed-content error di browser/web & aman di Android
+  static String get baseUrl {
+    if (kIsWeb) {
+      try {
+        final origin = Uri.base.origin;
+        if (origin.contains('localhost') || origin.contains('127.0.0.1')) {
+          return origin;
+        }
+      } catch (_) {}
+    }
+    return 'https://app.ioternak.id';
+  }
 
   // === AUTH ===
   static String get requestOtp => '$baseUrl/auth/request-otp';

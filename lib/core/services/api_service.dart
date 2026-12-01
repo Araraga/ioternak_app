@@ -192,7 +192,7 @@ class ApiService {
       url,
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'phone': phone}),
-    );
+    ).timeout(const Duration(seconds: 12));
     final result = jsonDecode(response.body);
     if (response.statusCode == 200) return result;
     if (response.statusCode == 404) throw Exception('Nomor belum terdaftar.');

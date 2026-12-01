@@ -39,8 +39,8 @@ void main() async {
   if (!isOnboardingDone) {
     // Jika baru pertama kali install -> Onboarding
     startPage = const OnboardingPage();
-  } else if (userId == null || userId.isEmpty) {
-    // Jika belum login atau token hilang -> Login Page
+  } else if (userId == null || userId.isEmpty || int.tryParse(userId) == null) {
+    // Jika belum login atau ID tidak valid -> Login Page
     startPage = const LoginPage();
   } else {
     // Jika sudah login -> Masuk ke Halaman Utama dengan Navbar

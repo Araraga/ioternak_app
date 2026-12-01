@@ -124,7 +124,11 @@ class StorageService {
 
   String? getUserIdFromDB() {
     _checkInit();
-    return _prefs!.getString(_kUserIdDB);
+    final id = _prefs!.getString(_kUserIdDB);
+    if (id == null || id.isEmpty || id == 'test_local_user' || int.tryParse(id) == null) {
+      return null;
+    }
+    return id;
   }
 
   Future<void> saveUserAddress({
